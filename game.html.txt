@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pattern Memory Game</title>
+
+<style>
+  body {
+    background: #0b0b0b;
+    color: white;
+    text-align: center;
+    font-family: Arial;
+  }
+
+  h1 {
+    margin-top: 20px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 15px;
+    justify-content: center;
+    margin-top: 40px;
+  }
+
+  .tile {
+    width: 100px;
+    height: 100px;
+    background: #2b2b2b;
+    border-radius: 15px;
+    cursor: pointer;
+  }
+
+  .active {
+    background: #6b5b4b;
+  }
+
+  .hidden {
+    background: #2b2b2b;
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 10px 20px;
+  }
+</style>
+</head>
+
+<body>
+
+<h1 id="levelText">Level 1</h1>
+<button onclick="startLevel()">Start</button>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const grid = document.getElementById("grid");
+
+let level = 1;
+let pattern = [];
+let userInput = [];
+let showing = false;
+
+function createGrid() {
+  grid.innerHTML = "";
+  for (let i = 0; i < 9; i++) {
+    const tile = document.createElement("div");
+    tile.classList.add("tile");
+
+    tile.addEventListener("click", () => handleClick(i, tile));
+
+    grid.appendChild(tile);
+  }
+}
+
+function startLevel() {
+  pattern = [];
+  userInput = [];
+  showing = true;
+
+  document.getElementById("levelText").textContent = "Level " + level;
+
+  // generate pattern (longer each level)
+  let count = level + 2;
+  for (let i = 0; i < count; i++) {
+    pattern.push(Math.floor(Math.random() * 9));
+  }
+
+  showPattern();
+}
+
+function showPattern() {
+  const tiles = document.querySelectorAll(".tile");
+
+  pattern.forEach((index, i) => {
+    setTimeout(() => {
+      tiles[index].classList.add("active");
+
+      setTimeout(() => {
+        tiles[index].classList.remove("active");
+        if (i === pattern.length - 1) {
+          showing = false;
+        }
+      }, 500);
+
+    }, i * 700);
+  });
+}
+
+function handleClick(index, tile) {
+  if (showing) return;
+
+  tile.classList.add("active");
+  setTimeout(() => tile.classList.remove("active"), 200);
+
+  userInput.push(index);
+
+  // check immediately
+  if (userInput[userInput.length - 1] !== pattern[userInput.length - 1]) {
+    alert("Wrong! Game over.");
+    level = 1;
+    return;
+  }
+
+  // finished level
+  if (userInput.length === pattern.length) {
+    if (level === 5) {
+      alert("You win!");
+      level = 1;
+    } else {
+      level++;
+      setTimeout(startLevel, 800);
+    }
+  }
+}
+
+// init
+createGrid();
+</script>
+
+</body>
+</html>
